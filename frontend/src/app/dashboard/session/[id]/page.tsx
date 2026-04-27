@@ -105,16 +105,16 @@ export default function SessionPage() {
                 session.messages.map((message, index) => (
                   <div
                     key={index}
-                    className={`p-3 rounded-lg ${
+                    className={`p-4 rounded-[16px] ${
                       message.role === 'user'
-                        ? 'bg-blue-600/20 ml-8'
-                        : 'bg-slate-700/50 mr-8'
+                        ? 'bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-[0_8px_24px_rgba(37,99,235,0.25)] rounded-tr-[4px] ml-12'
+                        : 'bg-[#121226]/90 backdrop-blur-xl text-slate-100 border border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.5)] rounded-tl-[4px] mr-12'
                     }`}
                   >
-                    <div className="text-xs text-slate-400 mb-1">
-                      {message.role === 'user' ? 'You' : 'AI Assistant'}
+                    <div className="text-xs text-white/50 mb-1 flex justify-between">
+                      <span>{message.role === 'user' ? 'You' : 'AI Assistant'}</span>
                     </div>
-                    <div className="text-white text-sm">{message.content}</div>
+                    <div className="text-[14px] leading-relaxed font-medium whitespace-pre-wrap tracking-wide">{message.content}</div>
                   </div>
                 ))
               ) : (
@@ -155,7 +155,7 @@ export default function SessionPage() {
                       <h4 className="font-medium text-white">
                         Component v{component.version} 
                       </h4>
-                      <ComponentViewer component={component} />
+                      <ComponentViewer component={component} sessionId={sessionId} />
                     </div>
                     <p className="text-xs text-slate-400 mb-2">
                       {component.generationPrompt || 'React Component'}

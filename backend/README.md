@@ -11,7 +11,7 @@ A Node.js + Express backend for the AI-driven component generator platform. This
   - Input validation and sanitization
 
 - **AI Integration**
-  - OpenRouter API integration for multiple AI models
+  - GROQ-based API integration for multiple AI models
   - Component generation with React/JSX
   - Iterative refinement capabilities
   - Chat functionality

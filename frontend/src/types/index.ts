@@ -47,6 +47,7 @@ export interface ChatMessage {
     model?: string;
     processingTime?: number;
     action?: string;
+    image?: string;
   };
 }
 
@@ -55,6 +56,7 @@ export interface ComponentVersion {
   jsx: string;
   css: string;
   props: Record<string, any>;
+  componentName: string;
   generationPrompt: string;
   metadata: {
     model: string;
@@ -101,6 +103,7 @@ export interface GenerateComponentRequest {
   prompt: string;
   sessionId: string;
   model?: string;
+  image?: string;
 }
 
 export interface RefineComponentRequest {

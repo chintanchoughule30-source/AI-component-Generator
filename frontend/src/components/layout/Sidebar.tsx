@@ -51,18 +51,18 @@ export default function Sidebar() {
   }
 
   return (
-    <aside className="fixed left-0 top-16 h-[calc(100vh-4rem)] w-64 bg-slate-800 border-r border-slate-700 z-40">
+    <aside className="fixed left-0 top-16 h-[calc(100vh-4rem)] w-64 bg-[#0a0a1a] border-r border-white/10 z-40">
       <div className="flex flex-col h-full">
         {/* Navigation */}
-        <div className="p-4">
+        <div className="p-4 flex-none">
           <nav className="space-y-1">
             {navigationItems.map((item) => (
               <Button
                 key={item.id}
                 variant={item.active ? "secondary" : "ghost"}
                 className={cn(
-                  "w-full justify-start gap-2 text-left",
-                  item.active && "bg-slate-700 text-white",
+                  "w-full justify-start gap-2 text-left hover:bg-white/5",
+                  item.active && "bg-white/10 text-white hover:bg-white/10",
                   item.disabled && "opacity-50 cursor-not-allowed"
                 )}
                 onClick={() => !item.disabled && router.push(item.href)}
@@ -75,11 +75,11 @@ export default function Sidebar() {
           </nav>
         </div>
 
-        <Separator className="bg-slate-700" />
+        <Separator className="bg-white/10" />
 
-        {/* Session History */}
-        <div className="flex-1 p-4">
-          <div className="flex items-center justify-between mb-3">
+        {/* Session History (Takes ALL remaining space) */}
+        <div className="flex-1 flex flex-col p-4 min-h-0 overflow-hidden">
+          <div className="flex items-center justify-between mb-3 flex-none">
             <h3 className="text-sm font-medium text-slate-300">Recent Sessions</h3>
             <Button
               variant="ghost"
@@ -91,8 +91,8 @@ export default function Sidebar() {
             </Button>
           </div>
 
-          <ScrollArea className="h-[400px]">
-            <div className="space-y-1">
+          <ScrollArea className="flex-1 -mx-2 px-2 overflow-y-auto">
+            <div className="space-y-1 pb-4">
               {(!sessions || sessions.length === 0) ? (
                 <p className="text-xs text-slate-500 text-center py-4">
                   No sessions yet
@@ -103,8 +103,8 @@ export default function Sidebar() {
                     key={session._id}
                     variant="ghost"
                     className={cn(
-                      "w-full justify-start text-left h-auto p-2 flex-col items-start",
-                      currentSession?._id === session._id && "bg-slate-700"
+                      "w-full justify-start text-left h-auto p-2 flex-col items-start hover:bg-white/5",
+                      currentSession?._id === session._id && "bg-white/10 hover:bg-white/10"
                     )}
                     onClick={() => router.push(`/dashboard/session/${session._id}`)}
                   >
@@ -121,14 +121,14 @@ export default function Sidebar() {
           </ScrollArea>
         </div>
 
-        <Separator className="bg-slate-700" />
+        <Separator className="bg-white/10" />
 
-        {/* Quick Actions */}
-        <div className="p-4">
+        {/* Quick Actions (Fixed at bottom) */}
+        <div className="p-4 flex-none">
           <div className="space-y-1">
             <Button
               variant="ghost"
-              className="w-full justify-start gap-2"
+              className="w-full justify-start gap-2 hover:bg-white/5 text-slate-300 hover:text-white"
               onClick={() => router.push('/dashboard/downloads')}
             >
               <Download size={16} />
@@ -137,7 +137,7 @@ export default function Sidebar() {
             
             <Button
               variant="ghost"
-              className="w-full justify-start gap-2"
+              className="w-full justify-start gap-2 hover:bg-white/5 text-slate-300 hover:text-white"
               onClick={() => router.push('/dashboard/settings')}
             >
               <Settings size={16} />

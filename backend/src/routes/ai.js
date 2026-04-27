@@ -13,15 +13,19 @@ const router = express.Router();
 router.post('/generate', authenticateToken, [
   body('prompt')
     .trim()
-    .isLength({ min: 5, max: 2000 })
-    .withMessage('Prompt must be between 5 and 2000 characters'),
+    .isLength({ min: 5, max: 50000 })
+    .withMessage('Prompt must be between 5 and 50000 characters'),
   body('sessionId')
     .isMongoId()
     .withMessage('Valid session ID is required'),
   body('model')
     .optional()
     .isString()
-    .withMessage('Model must be a string')
+    .withMessage('Model must be a string'),
+  body('image')
+    .optional()
+    .isString()
+    .withMessage('Image must be a base64 string')
 ], async (req, res, next) => {
   try {
     const errors = validationResult(req);
@@ -33,7 +37,7 @@ router.post('/generate', authenticateToken, [
       });
     }
 
-    const { prompt, sessionId, model } = req.body;
+    const { prompt, sessionId, model, image } = req.body;
 
     // Verify session ownership
     const session = await Session.findOne({
@@ -59,13 +63,14 @@ router.post('/generate', authenticateToken, [
     const result = await aiService.generateComponent(
       prompt,
       model || session.settings.model,
-      context
+      context,
+      image
     );
 
     if (!result.success) {
-      return res.status(500).json({
+      return res.status(400).json({
         success: false,
-        message: 'Failed to generate component'
+        message: result.message || 'Failed to generate component'
       });
     }
 
@@ -96,6 +101,7 @@ router.post('/generate', authenticateToken, [
       jsx: result.data.jsx,
       css: result.data.css,
       props: result.data.props,
+      componentName: result.data.componentName,
       generationPrompt: prompt,
       metadata: result.metadata
     });
@@ -133,8 +139,8 @@ router.post('/generate', authenticateToken, [
 router.post('/refine', authenticateToken, [
   body('prompt')
     .trim()
-    .isLength({ min: 5, max: 1000 })
-    .withMessage('Refinement prompt must be between 5 and 1000 characters'),
+    .isLength({ min: 5, max: 50000 })
+    .withMessage('Refinement prompt must be between 5 and 50000 characters'),
   body('sessionId')
     .isMongoId()
     .withMessage('Valid session ID is required'),
@@ -227,6 +233,7 @@ router.post('/refine', authenticateToken, [
       jsx: result.data.jsx,
       css: result.data.css,
       props: result.data.props,
+      componentName: result.data.componentName,
       generationPrompt: `Refinement of v${versionToRefine}: ${prompt}`,
       metadata: result.metadata
     });
@@ -263,8 +270,8 @@ router.post('/refine', authenticateToken, [
 router.post('/chat', authenticateToken, [
   body('message')
     .trim()
-    .isLength({ min: 1, max: 1000 })
-    .withMessage('Message must be between 1 and 1000 characters'),
+    .isLength({ min: 1, max: 50000 })
+    .withMessage('Message must be between 1 and 50000 characters'),
   body('sessionId')
     .optional()
     .isMongoId()
@@ -272,7 +279,11 @@ router.post('/chat', authenticateToken, [
   body('model')
     .optional()
     .isString()
-    .withMessage('Model must be a string')
+    .withMessage('Model must be a string'),
+  body('image')
+    .optional()
+    .isString()
+    .withMessage('Image must be a base64 string')
 ], async (req, res, next) => {
   try {
     const errors = validationResult(req);
@@ -284,7 +295,7 @@ router.post('/chat', authenticateToken, [
       });
     }
 
-    const { message, sessionId, model } = req.body;
+    const { message, sessionId, model, image } = req.body;
 
     let session = null;
     let context = null;
@@ -308,13 +319,14 @@ router.post('/chat', authenticateToken, [
     const result = await aiService.chatResponse(
       message,
       context,
-      model || req.user.preferences?.defaultModel
+      model || req.user.preferences?.defaultModel,
+      image
     );
 
     if (!result.success) {
-      return res.status(500).json({
+      return res.status(400).json({
         success: false,
-        message: 'Failed to get AI response'
+        message: result.message || 'Failed to get AI response'
       });
     }
 
@@ -371,7 +383,7 @@ router.get('/models', authenticateToken, async (req, res, next) => {
       success: true,
       data: {
         models: result.data,
-        default: process.env.AI_MODEL || 'gemini-2.0-flash-lite'
+        default: process.env.AI_MODEL || 'llama-3.3-70b-versatile'
       }
     });
 

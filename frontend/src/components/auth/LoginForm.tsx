@@ -9,6 +9,8 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuthActions } from '@/hooks/useAuth';
 import { toast } from 'sonner';
+import { motion } from 'framer-motion';
+import { MeshGradient } from '@/components/ui/premium-ui';
 
 export default function LoginPage() {
   const [formData, setFormData] = useState({
@@ -47,21 +49,29 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold text-center">
-            Welcome back
-          </CardTitle>
-          <CardDescription className="text-center">
-            Sign in to your account to continue
-          </CardDescription>
-        </CardHeader>
+    <>
+      <MeshGradient />
+      <div className="min-h-screen flex items-center justify-center p-4">
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
+          className="w-full max-w-md"
+        >
+          <Card className="w-full bg-slate-900/40 backdrop-blur-xl border-white/10 shadow-2xl">
+            <CardHeader className="space-y-1">
+              <CardTitle className="text-3xl font-bold text-center text-white tracking-tight">
+                Welcome back
+              </CardTitle>
+              <CardDescription className="text-center text-slate-400">
+                Sign in to your account to continue
+              </CardDescription>
+            </CardHeader>
         
         <form onSubmit={handleSubmit}>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email" className="text-slate-300">Email</Label>
               <Input
                 id="email"
                 name="email"
@@ -71,11 +81,12 @@ export default function LoginPage() {
                 onChange={handleChange}
                 required
                 disabled={isLoading}
+                className="bg-slate-950/50 border-white/10 text-white placeholder:text-slate-600 focus-visible:ring-blue-500 h-11"
               />
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password" className="text-slate-300">Password</Label>
               <Input
                 id="password"
                 name="password"
@@ -85,6 +96,7 @@ export default function LoginPage() {
                 onChange={handleChange}
                 required
                 disabled={isLoading}
+                className="bg-slate-950/50 border-white/10 text-white placeholder:text-slate-600 focus-visible:ring-blue-500 h-11"
               />
             </div>
           </CardContent>
@@ -92,40 +104,40 @@ export default function LoginPage() {
           <CardFooter className="flex flex-col space-y-4">
             <Button 
               type="submit" 
-              className="w-full" 
+              className="w-full h-11 bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/20 font-medium text-base transition-all" 
               disabled={isLoading}
             >
               {isLoading ? 'Signing in...' : 'Sign in'}
             </Button>
             
-            <p className="text-sm text-muted-foreground text-center">
+            <p className="text-sm text-slate-400 text-center">
               Don&apos;t have an account?{' '}
               <Link 
                 href="/auth/register" 
-                className="text-primary hover:underline font-medium"
+                className="text-blue-400 hover:text-blue-300 hover:underline font-medium transition-colors"
               >
                 Sign up
               </Link>
             </p>
             
             {/* Demo Credentials Section */}
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-2">
-              <h4 className="text-sm font-medium text-slate-700 text-center">
-                🧪 Demo Account for Testing
+            <div className="bg-slate-950/40 backdrop-blur border border-white/5 rounded-xl p-4 space-y-3 w-full shadow-inner mt-4">
+              <h4 className="text-sm font-medium text-slate-300 text-center flex items-center justify-center gap-2">
+                <span>⚡</span> Demo Account for Testing
               </h4>
-              <div className="text-xs text-slate-600 space-y-1">
-                <p className="text-center">
-                  <span className="font-medium">Email:</span> demo@gmail.com
+              <div className="text-xs text-slate-400 space-y-1 bg-slate-900/50 p-3 rounded-lg font-mono text-center border border-white/5">
+                <p>
+                  <span className="text-slate-500 font-sans">Email:</span> demo@gmail.com
                 </p>
-                <p className="text-center">
-                  <span className="font-medium">Password:</span> demo@123
+                <p>
+                  <span className="text-slate-500 font-sans">Password:</span> demo@123
                 </p>
               </div>
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                className="w-full text-xs"
+                className="w-full text-xs border-white/10 bg-slate-800/50 hover:bg-slate-800 text-slate-300 hover:text-white"
                 onClick={() => {
                   setFormData({
                     email: 'demo@gmail.com',
@@ -134,12 +146,14 @@ export default function LoginPage() {
                 }}
                 disabled={isLoading}
               >
-                Fill Demo Credentials
+                Auto-fill Credentials
               </Button>
             </div>
           </CardFooter>
         </form>
-      </Card>
-    </div>
+          </Card>
+        </motion.div>
+      </div>
+    </>
   );
 }

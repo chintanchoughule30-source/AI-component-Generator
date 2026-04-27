@@ -42,6 +42,10 @@ const componentVersionSchema = new mongoose.Schema({
     type: Date,
     default: Date.now
   },
+  componentName: {
+    type: String,
+    default: 'Component'
+  },
   generationPrompt: String,
   metadata: {
     model: String,
@@ -91,7 +95,7 @@ const sessionSchema = new mongoose.Schema({
     },
     model: {
       type: String,
-      default: 'gemini-2.0-flash-lite'
+      default: 'llama-3.3-70b-versatile'
     },
     maxTokens: {
       type: Number,

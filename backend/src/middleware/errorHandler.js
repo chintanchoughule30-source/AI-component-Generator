@@ -1,5 +1,10 @@
+import fs from 'fs';
 export const errorHandler = (err, req, res, next) => {
   console.error('Error Stack:', err.stack);
+  try {
+    const log = `[${new Date().toISOString()}] Error: ${err.message}\nStack: ${err.stack}\nPath: ${req.path}\n\n`;
+    fs.appendFileSync('error.log', log);
+  } catch(e) {}
 
   // Mongoose validation error
   if (err.name === 'ValidationError') {
@@ -43,8 +48,13 @@ export const errorHandler = (err, req, res, next) => {
     });
   }
 
-  // Default error
-  const statusCode = err.statusCode || 500;
+  // Map generic rate limit messages to 429 if not already set
+  let statusCode = err.statusCode || err.status || 500;
+  const rateLimitMessage = /rate limit|too many requests|429/i.test(err.message);
+  if (!err.statusCode && !err.status && rateLimitMessage) {
+    statusCode = 429;
+  }
+
   const message = err.message || 'Internal Server Error';
 
   res.status(statusCode).json({

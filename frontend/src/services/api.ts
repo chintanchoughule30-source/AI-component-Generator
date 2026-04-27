@@ -2,9 +2,10 @@ import axios, { AxiosResponse } from 'axios';
 import { ApiResponse } from '@/types';
 
 // Configure base API instance
+const baseURL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5005';
 const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || 'https://ai-component-generator-backend-18mr.onrender.com',
-  timeout: 30000,
+  baseURL,
+  timeout: 180000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -21,9 +22,7 @@ api.interceptors.request.use(
     }
     return config;
   },
-  (error) => {
-    return Promise.reject(error);
-  }
+  (error) => Promise.reject(error)
 );
 
 // Response interceptor for error handling
@@ -31,7 +30,6 @@ api.interceptors.response.use(
   (response: AxiosResponse) => response,
   (error) => {
     if (error.response?.status === 401) {
-      // Handle unauthorized - clear token and redirect to login
       if (typeof window !== 'undefined') {
         localStorage.removeItem('auth_token');
         window.location.href = '/auth/login';
@@ -42,10 +40,10 @@ api.interceptors.response.use(
 );
 
 // Generic API call wrapper
-export async function apiCall<T = any>(
+export async function apiCall<T = unknown>(
   method: 'GET' | 'POST' | 'PUT' | 'DELETE',
   endpoint: string,
-  data?: any
+  data?: unknown
 ): Promise<ApiResponse<T>> {
   try {
     const response = await api.request({
@@ -54,17 +52,35 @@ export async function apiCall<T = any>(
       data,
     });
     return response.data;
-  } catch (error: any) {
+  } catch (error: unknown) {
+    let message = 'An unexpected error occurred';
+    let responseData: ApiResponse<T> | null = null;
+    
+    if (error && typeof error === 'object') {
+      const err = error as Record<string, unknown>;
+      if ('response' in err && err.response && typeof err.response === 'object') {
+        const response = err.response as Record<string, unknown>;
+        if ('data' in response) {
+          responseData = response.data as ApiResponse<T>;
+        }
+      }
+      if ('message' in err && typeof err.message === 'string') {
+        message = err.message;
+      }
+    } else if (error instanceof Error) {
+      message = error.message;
+    }
+    
     console.error(`API Error (${method} ${endpoint}):`, error);
     
-    if (error.response?.data) {
-      return error.response.data;
+    if (responseData?.success === false) {
+      return responseData;
     }
     
     return {
       success: false,
-      message: error.message || 'An unexpected error occurred',
-    };
+      message,
+    } as ApiResponse<T>;
   }
 }
 
@@ -72,3 +88,4 @@ export async function apiCall<T = any>(
 export const healthCheck = () => apiCall('GET', '/health');
 
 export default api;
+

@@ -6,6 +6,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useUIStore } from '@/store';
 import Sidebar from '../../components/layout/Sidebar';
 import Header from '../../components/layout/Header';
+import { MeshGradient } from '@/components/ui/premium-ui';
 
 export default function DashboardLayout({
   children,
@@ -35,20 +36,23 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="min-h-screen bg-slate-900 text-white">
-      <Header />
-      <div className="flex">
-        <Sidebar />
-        <main 
-          className={`flex-1 transition-all duration-300 ${
-            isSidebarOpen ? 'ml-64' : 'ml-0'
-          }`}
-        >
-          <div className="p-6">
-            {children}
-          </div>
-        </main>
+    <>
+      <MeshGradient />
+      <div className="min-h-screen text-white">
+        <Header />
+        <div className="flex">
+          <Sidebar />
+          <main 
+            className={`flex-1 transition-all duration-300 ${
+              isSidebarOpen ? 'ml-64' : 'ml-0'
+            }`}
+          >
+            <div className="p-6">
+              {children}
+            </div>
+          </main>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
